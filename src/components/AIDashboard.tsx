@@ -49,22 +49,24 @@ export default function AIDashboard({ stats, decisions }: AIDashboardProps) {
   };
 
   return (
-    <div className="glass-panel-magenta flex flex-col h-full" id="ai-dashboard">
+    <div className="cq-glass-card flex flex-col h-full border-[rgba(0,245,255,0.2)] shadow-[0_0_20px_rgba(0,245,255,0.05)]" id="ai-dashboard">
       {/* Dashboard Header */}
-      <div className="p-3 pb-0">
-        <h2
-          className="text-sm font-bold tracking-widest uppercase mb-3"
-          style={{ fontFamily: 'Orbitron, sans-serif', color: '#ff00aa' }}
-        >
-          🧠 AI Learning Dashboard
+      <div className="p-4 pb-0">
+        <h2 className="text-xs font-heading font-bold tracking-widest uppercase text-[var(--color-cq-cyan)] flex items-center gap-2 mb-4">
+          <span className="w-2 h-2 rounded-full bg-[var(--color-cq-cyan)] shadow-[var(--glow-cyan)] animate-pulse" />
+          Neural Telemetry
         </h2>
 
-        {/* Tabs */}
-        <div className="flex gap-1 border-b border-[#1a1a3e] overflow-x-auto">
+        {/* Segmented Control Tabs */}
+        <div className="flex bg-[rgba(0,0,0,0.4)] p-1 rounded-lg border border-[rgba(255,255,255,0.05)] mb-2 overflow-x-auto custom-scrollbar">
           {TABS.map(tab => (
             <button
               key={tab.id}
-              className={`tab-btn ${activeTab === tab.id ? 'active' : ''}`}
+              className={`flex-1 py-1.5 px-3 text-[10px] font-mono tracking-widest uppercase rounded transition-all whitespace-nowrap ${
+                activeTab === tab.id 
+                  ? 'bg-[rgba(0,245,255,0.15)] text-[var(--color-cq-cyan)] shadow-[0_0_10px_rgba(0,245,255,0.2)] border border-[rgba(0,245,255,0.3)]' 
+                  : 'text-gray-500 hover:text-gray-300 border border-transparent'
+              }`}
               onClick={() => setActiveTab(tab.id)}
               id={`tab-${tab.id}`}
             >
@@ -75,7 +77,7 @@ export default function AIDashboard({ stats, decisions }: AIDashboardProps) {
       </div>
 
       {/* Tab Content */}
-      <div className="flex-1 overflow-y-auto p-3">
+      <div className="flex-1 overflow-y-auto p-4 custom-scrollbar">
         {activeTab === 'overview' && (
           <OverviewTab stats={stats} />
         )}
@@ -99,85 +101,61 @@ export default function AIDashboard({ stats, decisions }: AIDashboardProps) {
 function OverviewTab({ stats }: { stats: AIStatsSnapshot | null }) {
   if (!stats) {
     return (
-      <div className="text-center py-8" style={{ color: '#444466', fontFamily: 'JetBrains Mono' }}>
-        Waiting for game data...
+      <div className="text-center py-12 flex flex-col items-center justify-center">
+        <div className="w-8 h-8 border-2 border-[var(--color-cq-cyan)] border-dashed rounded-full animate-spin-slow opacity-50 mb-4" />
+        <span className="text-[10px] font-mono tracking-widest text-gray-500">AWAITING TELEMETRY...</span>
       </div>
     );
   }
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       {/* Key metrics grid */}
-      <div className="grid grid-cols-2 gap-2">
-        <StatCard label="Episode" value={`#${stats.episodeNumber}`} color="#00f0ff" />
-        <StatCard label="Win Rate" value={`${(stats.winRate * 100).toFixed(1)}%`} color={stats.winRate > 0.5 ? '#00ff88' : '#ff3355'} />
+      <div className="grid grid-cols-2 gap-3">
+        <StatCard label="Episode" value={`#${stats.episodeNumber.toString().padStart(4, '0')}`} color="var(--color-cq-cyan)" />
+        <StatCard label="Win Rate" value={`${(stats.winRate * 100).toFixed(1)}%`} color={stats.winRate > 0.5 ? 'var(--color-cq-cyan)' : 'var(--color-cq-pink)'} />
         <StatCard label="Epsilon (ε)" value={stats.currentEpsilon.toFixed(3)} color="#ffe600" />
-        <StatCard label="Q-Table Size" value={stats.qTableSize.toLocaleString()} color="#b000ff" />
-        <StatCard label="Avg Reward" value={stats.avgReward.toFixed(1)} color={stats.avgReward > 0 ? '#00ff88' : '#ff3355'} />
-        <StatCard label="Episode Reward" value={stats.totalReward.toFixed(1)} color="#00f0ff" />
+        <StatCard label="Q-Table Size" value={stats.qTableSize.toLocaleString()} color="var(--color-cq-purple)" />
+        <StatCard label="Avg Reward" value={stats.avgReward.toFixed(1)} color={stats.avgReward > 0 ? 'var(--color-cq-cyan)' : 'var(--color-cq-pink)'} />
+        <StatCard label="Eps Reward" value={stats.totalReward.toFixed(1)} color="var(--color-cq-cyan)" />
       </div>
 
       {/* Player Style */}
-      <div className="glass-panel p-3">
-        <div className="stat-label mb-2">Player Style Detected</div>
-        <div className="flex items-center gap-2">
-          <span className="text-lg">{STYLE_ICONS[stats.playerStyle] || '❓'}</span>
-          <span
-            className="text-sm font-bold uppercase tracking-wider"
-            style={{ fontFamily: 'Orbitron', color: STYLE_COLORS[stats.playerStyle] || '#888' }}
-          >
+      <div className="bg-[rgba(0,0,0,0.3)] border border-[rgba(255,255,255,0.05)] rounded p-4">
+        <div className="text-[10px] font-mono text-gray-500 tracking-widest uppercase mb-3">Player Style Profile</div>
+        <div className="flex items-center gap-3 mb-4 bg-[rgba(255,255,255,0.02)] p-2 rounded">
+          <span className="text-2xl drop-shadow-[0_0_10px_rgba(255,255,255,0.2)]">{STYLE_ICONS[stats.playerStyle] || '❓'}</span>
+          <span className="text-sm font-heading font-bold uppercase tracking-widest" style={{ color: STYLE_COLORS[stats.playerStyle] || '#888' }}>
             {stats.playerStyle}
           </span>
         </div>
+        
         {/* Action distribution mini bars */}
-        <div className="mt-2 space-y-1">
+        <div className="space-y-2">
           {Object.entries(stats.playerActionDistribution).map(([action, pct]) => (
-            <div key={action} className="flex items-center gap-2">
-              <span className="text-xs w-16 text-right" style={{ fontFamily: 'JetBrains Mono', color: '#6666aa', fontSize: '0.6rem' }}>
-                {action.toUpperCase()}
+            <div key={action} className="flex items-center gap-3">
+              <span className="text-[8px] font-mono text-gray-400 uppercase w-16 text-right tracking-widest">
+                {action}
               </span>
-              <div className="flex-1 h-1.5 bg-[#0a0a1a] rounded-full overflow-hidden">
+              <div className="flex-1 h-1 bg-[#1a1a3e] rounded-full overflow-hidden">
                 <div
-                  className="h-full rounded-full transition-all duration-300"
+                  className="h-full rounded-full transition-all duration-500"
                   style={{
                     width: `${(pct as number) * 100}%`,
-                    background: action === 'attacking' ? '#ff3355' :
-                      action === 'defending' ? '#00ff88' :
+                    background: action === 'attacking' ? 'var(--color-cq-pink)' :
+                      action === 'defending' ? 'var(--color-cq-cyan)' :
                         action === 'dodging' ? '#ffe600' :
-                          action === 'moving' ? '#3377ff' : '#444466',
+                          action === 'moving' ? 'var(--color-cq-purple)' : '#444466',
+                    boxShadow: action === 'attacking' ? 'var(--glow-cq-pink)' :
+                      action === 'defending' ? 'var(--glow-cyan)' : 'none'
                   }}
                 />
               </div>
-              <span className="text-xs w-8" style={{ fontFamily: 'JetBrains Mono', color: '#555', fontSize: '0.6rem' }}>
+              <span className="text-[8px] font-mono text-gray-500 w-8">
                 {((pct as number) * 100).toFixed(0)}%
               </span>
             </div>
           ))}
-        </div>
-      </div>
-
-      {/* Learning Parameters */}
-      <div className="glass-panel p-3">
-        <div className="stat-label mb-1">Learning Parameters</div>
-        <div className="grid grid-cols-3 gap-2 text-center">
-          <div>
-            <div className="text-xs" style={{ fontFamily: 'JetBrains Mono', color: '#00f0ff' }}>
-              α={stats.learningRate.toFixed(3)}
-            </div>
-            <div className="stat-label">Learn Rate</div>
-          </div>
-          <div>
-            <div className="text-xs" style={{ fontFamily: 'JetBrains Mono', color: '#00f0ff' }}>
-              γ={stats.discountFactor.toFixed(3)}
-            </div>
-            <div className="stat-label">Discount</div>
-          </div>
-          <div>
-            <div className="text-xs" style={{ fontFamily: 'JetBrains Mono', color: '#ffe600' }}>
-              ε={stats.currentEpsilon.toFixed(3)}
-            </div>
-            <div className="stat-label">Explore</div>
-          </div>
         </div>
       </div>
     </div>

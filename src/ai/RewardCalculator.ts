@@ -15,14 +15,14 @@ import { RewardBreakdown } from './types';
 
 /** Reward values — tuned for good learning dynamics */
 const REWARDS = {
-  HIT_PLAYER: 50,        // Successfully damaged the player
-  KILLED_PLAYER: 100,    // Delivered the killing blow
-  GOT_HIT: -30,          // Took damage from the player
-  DIED: -100,            // Enemy was killed
-  SURVIVAL_TICK: 1,      // Survived another decision tick
-  DODGED_ATTACK: 10,     // Successfully dodged an incoming attack
-  DEFENDED_ATTACK: 20,   // Successfully blocked with defend
-  WASTED_ATTACK: -5,     // Attacked when out of range
+  HIT_PLAYER: 150,       // Strongly encourage attacking
+  KILLED_PLAYER: 300,    // Delivered the killing blow
+  GOT_HIT: -30,          // Penalize getting hit to encourage defense (reduced to be less fearful)
+  DIED: -150,            // Enemy was killed
+  SURVIVAL_TICK: 0,      // Removed survival tick so it doesn't just run away
+  DODGED_ATTACK: 20,     // Encourage dodging incoming attacks
+  DEFENDED_ATTACK: 20,   // Encourage blocking with defend
+  WASTED_ATTACK: -2,     // Reduced penalty so it swings more freely like a human
 } as const;
 
 /**

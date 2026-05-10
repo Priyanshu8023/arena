@@ -114,7 +114,25 @@ export class AIController {
     }
 
     // 3. Choose a new action
-    const choice = this.qAgent.chooseAction(newStateKey);
+    let choice = this.qAgent.chooseAction(newStateKey);
+    let finalAction = choice.action;
+    let finalActionIndex = choice.actionIndex;
+    let reasoning = choice.wasExploration
+      ? `Exploring: random ${choice.action.toUpperCase()}`
+      : `Exploiting: ${choice.action.toUpperCase()} (Q=${this.qAgent.getQValuesAsRecord(newStateKey)[choice.action].toFixed(2)})`;
+
+    // Human-like heuristics requested by user:
+    // "attack if i am not attack try to not move"
+    if (snapshot.playerAction !== 'attacking' && snapshot.distance <= 85 && snapshot.enemyAttackCooldown === 0) {
+      finalAction = 'attack';
+      finalActionIndex = AI_ACTIONS.indexOf('attack');
+      reasoning = 'Heuristic: Player not attacking, forcing ATTACK';
+    } else if (finalAction.startsWith('move_') && Math.random() < 0.6) {
+      // "try to not move"
+      finalAction = 'idle';
+      finalActionIndex = AI_ACTIONS.indexOf('idle');
+      reasoning = 'Heuristic: Trying not to move, forced IDLE';
+    }
 
     // 4. Track exploration/exploitation
     if (choice.wasExploration) {
@@ -125,14 +143,11 @@ export class AIController {
 
     // 5. Log the decision for visualization
     const qValues = this.qAgent.getQValuesAsRecord(newStateKey);
-    const bestAction = Object.entries(qValues).sort((a, b) => b[1] - a[1])[0];
     const decision: DecisionInfo = {
-      action: choice.action,
+      action: finalAction,
       qValues,
       wasExploration: choice.wasExploration,
-      reasoning: choice.wasExploration
-        ? `Exploring: random ${choice.action.toUpperCase()}`
-        : `Exploiting: ${choice.action.toUpperCase()} (Q=${qValues[choice.action].toFixed(2)}) beats ${bestAction[0] !== choice.action ? bestAction[0].toUpperCase() : 'others'}`,
+      reasoning: reasoning,
       stateKey: newStateKey,
       timestamp: Date.now(),
     };
@@ -144,12 +159,11 @@ export class AIController {
 
     // 6. Update tracking state
     this.currentStateKey = newStateKey;
-    this.currentActionIndex = choice.actionIndex;
+    this.currentActionIndex = finalActionIndex;
     this.wasExploration = choice.wasExploration;
     this.pendingEvents = [];
     this.hasFirstDecision = true;
-
-    return choice.action;
+    return finalAction;
   }
 
   /**

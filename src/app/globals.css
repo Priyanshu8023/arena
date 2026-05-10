@@ -12,6 +12,13 @@
   --color-surface-light: #14142b;
   --color-border: #1a1a3e;
 
+  /* --- CodeQuest specific palette --- */
+  --color-cq-bg: #0F0F1A;
+  --color-cq-cyan: #00F5FF;
+  --color-cq-purple: #8B5CF6;
+  --color-cq-pink: #FF00E5;
+  --color-cq-white: #FFFFFF;
+
   /* --- Neon accents --- */
   --color-neon-cyan: #00f0ff;
   --color-neon-magenta: #ff00aa;
@@ -39,6 +46,56 @@
   --glow-cyan: 0 0 10px #00f0ff44, 0 0 30px #00f0ff22, 0 0 60px #00f0ff11;
   --glow-magenta: 0 0 10px #ff00aa44, 0 0 30px #ff00aa22, 0 0 60px #ff00aa11;
   --glow-green: 0 0 10px #00ff8844, 0 0 30px #00ff8822, 0 0 60px #00ff8811;
+  --glow-cq-pink: 0 0 15px #FF00E544, 0 0 30px #FF00E522, 0 0 60px #FF00E511;
+  --glow-cq-purple: 0 0 15px #8B5CF644, 0 0 30px #8B5CF622, 0 0 60px #8B5CF611;
+}
+
+/* --- CodeQuest Utilities & Animations --- */
+.bg-grid-pattern {
+  background-image: linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.cq-glass-card {
+  background: rgba(15, 15, 26, 0.6);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(139, 92, 246, 0.2);
+  border-radius: 16px;
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+  transition: all 0.3s ease;
+}
+
+.cq-glass-card:hover {
+  border-color: rgba(0, 245, 255, 0.5);
+  box-shadow: 0 0 20px rgba(0, 245, 255, 0.2), inset 0 0 20px rgba(139, 92, 246, 0.1);
+  transform: translateY(-5px);
+}
+
+.text-gradient-cq {
+  background: linear-gradient(90deg, var(--color-cq-cyan), var(--color-cq-pink));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+@keyframes slideUpFade {
+  0% { opacity: 0; transform: translateY(40px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+.animate-slide-up {
+  animation: slideUpFade 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes float-slow {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-15px) rotate(2deg); }
+}
+
+.animate-float-slow {
+  animation: float-slow 6s ease-in-out infinite;
 }
 
 /* --- Base styles --- */
@@ -74,6 +131,21 @@ body {
 }
 ::-webkit-scrollbar-thumb:hover {
   background: var(--color-neon-magenta);
+}
+
+/* --- Custom Scrollbar for HUD --- */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 4px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.2);
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: var(--color-cq-cyan);
+  border-radius: 2px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: var(--color-cq-pink);
 }
 
 /* --- Glassmorphism panel --- */

@@ -10,7 +10,7 @@ import { resolveCollisions, normalize, angleBetween, distance, getRelativeDirect
 const ENEMY_SPEED = 3.2;
 const ENEMY_RADIUS = 16;
 const ATTACK_RANGE = 55;
-const ATTACK_DAMAGE = 12;
+const ATTACK_DAMAGE = 14;
 const ATTACK_COOLDOWN = 30;
 const DEFEND_COOLDOWN = 60;
 const DODGE_COOLDOWN = 45;
@@ -37,8 +37,8 @@ export function createEnemy(spawnPos: Vector2): Enemy {
     velocity: { x: 0, y: 0 },
     radius: ENEMY_RADIUS,
     stats: {
-      health: 100,
-      maxHealth: 100,
+      health: 115,
+      maxHealth: 115,
       stamina: 100,
       maxStamina: 100,
       attackCooldown: 0,
@@ -109,14 +109,16 @@ export function updateEnemy(
     case 'move_toward': {
       const angle = angleBetween(enemy.position, playerPos);
       const dir = { x: Math.cos(angle), y: Math.sin(angle) };
-      enemy.velocity = { x: dir.x * ENEMY_SPEED, y: dir.y * ENEMY_SPEED };
+      enemy.velocity.x += (dir.x * ENEMY_SPEED - enemy.velocity.x) * 0.15;
+      enemy.velocity.y += (dir.y * ENEMY_SPEED - enemy.velocity.y) * 0.15;
       break;
     }
 
     case 'move_away': {
       const angle = angleBetween(enemy.position, playerPos);
       const dir = { x: -Math.cos(angle), y: -Math.sin(angle) };
-      enemy.velocity = { x: dir.x * ENEMY_SPEED, y: dir.y * ENEMY_SPEED };
+      enemy.velocity.x += (dir.x * ENEMY_SPEED - enemy.velocity.x) * 0.15;
+      enemy.velocity.y += (dir.y * ENEMY_SPEED - enemy.velocity.y) * 0.15;
       break;
     }
 
@@ -125,7 +127,8 @@ export function updateEnemy(
       const angle = angleBetween(enemy.position, playerPos);
       const strafeAngle = angle + Math.PI / 2;
       const dir = { x: Math.cos(strafeAngle), y: Math.sin(strafeAngle) };
-      enemy.velocity = { x: dir.x * ENEMY_SPEED, y: dir.y * ENEMY_SPEED };
+      enemy.velocity.x += (dir.x * ENEMY_SPEED - enemy.velocity.x) * 0.15;
+      enemy.velocity.y += (dir.y * ENEMY_SPEED - enemy.velocity.y) * 0.15;
       break;
     }
 
@@ -135,11 +138,13 @@ export function updateEnemy(
         enemy.stats.attackCooldown = ATTACK_COOLDOWN;
         enemy.stats.isAttacking = true;
         enemy.attackTimer = 10;
-        enemy.velocity = { x: 0, y: 0 };
+        enemy.velocity.x *= 0.8;
+        enemy.velocity.y *= 0.8;
       } else {
         // Can't attack — move toward instead as fallback
         const angle = angleBetween(enemy.position, playerPos);
-        enemy.velocity = { x: Math.cos(angle) * ENEMY_SPEED * 0.5, y: Math.sin(angle) * ENEMY_SPEED * 0.5 };
+        enemy.velocity.x += (Math.cos(angle) * ENEMY_SPEED * 0.5 - enemy.velocity.x) * 0.15;
+        enemy.velocity.y += (Math.sin(angle) * ENEMY_SPEED * 0.5 - enemy.velocity.y) * 0.15;
       }
       break;
     }
@@ -147,7 +152,8 @@ export function updateEnemy(
     case 'defend': {
       enemy.stats.isDefending = true;
       enemy.stats.stamina -= 0.2;
-      enemy.velocity = { x: 0, y: 0 };
+      enemy.velocity.x *= 0.8;
+      enemy.velocity.y *= 0.8;
       break;
     }
 
@@ -162,13 +168,15 @@ export function updateEnemy(
         enemy.dodgeDirection = normalize({ x: Math.cos(angle), y: Math.sin(angle) });
         enemy.stats.isDodging = true;
       }
-      enemy.velocity = { x: 0, y: 0 };
+      enemy.velocity.x *= 0.8;
+      enemy.velocity.y *= 0.8;
       break;
     }
 
     case 'idle':
     default:
-      enemy.velocity = { x: 0, y: 0 };
+      enemy.velocity.x *= 0.8;
+      enemy.velocity.y *= 0.8;
       break;
   }
 
