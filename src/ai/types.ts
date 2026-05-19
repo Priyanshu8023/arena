@@ -13,6 +13,9 @@ export type HealthBin = 'low' | 'medium' | 'high';
 /** Cooldown status */
 export type CooldownStatus = 'ready' | 'cooling';
 
+/** AI behavioral state for the FSM-driven opponent */
+export type BehaviorState = 'approach' | 'engage' | 'disengage' | 'retreat';
+
 /** Discretized state for Q-table lookup */
 export interface DiscreteState {
   distance: DistanceBin;

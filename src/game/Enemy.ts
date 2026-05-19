@@ -7,10 +7,10 @@
 import { Entity, EntityStats, Vector2, ActionType, Direction, ArenaConfig } from './types';
 import { resolveCollisions, normalize, angleBetween, distance, getRelativeDirection } from './Physics';
 
-const ENEMY_SPEED = 3.2;
+const ENEMY_SPEED = 2;
 const ENEMY_RADIUS = 16;
 const ATTACK_RANGE = 55;
-const ATTACK_DAMAGE = 14;
+const ATTACK_DAMAGE = 12;
 const ATTACK_COOLDOWN = 30;
 const DEFEND_COOLDOWN = 60;
 const DODGE_COOLDOWN = 45;
@@ -28,6 +28,10 @@ export interface Enemy extends Entity {
   pendingAction: ActionType;
   /** Text label of current decision for display */
   decisionLabel: string;
+  /** Strafe direction: 1 = clockwise, -1 = counter-clockwise */
+  strafeSign: number;
+  /** Frame counter for periodically switching strafe direction */
+  strafeSwitchTimer: number;
 }
 
 /** Create a fresh enemy entity at the given position */
@@ -37,8 +41,8 @@ export function createEnemy(spawnPos: Vector2): Enemy {
     velocity: { x: 0, y: 0 },
     radius: ENEMY_RADIUS,
     stats: {
-      health: 115,
-      maxHealth: 115,
+      health: 100,
+      maxHealth: 100,
       stamina: 100,
       maxStamina: 100,
       attackCooldown: 0,
@@ -58,6 +62,8 @@ export function createEnemy(spawnPos: Vector2): Enemy {
     attackTimer: 0,
     pendingAction: 'idle',
     decisionLabel: 'INITIALIZING...',
+    strafeSign: Math.random() > 0.5 ? 1 : -1,
+    strafeSwitchTimer: 60 + Math.floor(Math.random() * 90),
   };
 }
 
@@ -105,9 +111,19 @@ export function updateEnemy(
   // Always face the player
   enemy.facingDirection = getRelativeDirection(enemy.position, playerPos) as Direction;
 
+  // Periodically switch strafe direction (like a real player changing patterns)
+  enemy.strafeSwitchTimer--;
+  if (enemy.strafeSwitchTimer <= 0) {
+    enemy.strafeSign *= -1;
+    enemy.strafeSwitchTimer = 50 + Math.floor(Math.random() * 100);
+  }
+
+  // Slight angle wobble to avoid perfectly straight lines
+  const wobble = (Math.random() - 0.5) * 0.05;
+
   switch (action) {
     case 'move_toward': {
-      const angle = angleBetween(enemy.position, playerPos);
+      const angle = angleBetween(enemy.position, playerPos) + wobble;
       const dir = { x: Math.cos(angle), y: Math.sin(angle) };
       enemy.velocity.x += (dir.x * ENEMY_SPEED - enemy.velocity.x) * 0.15;
       enemy.velocity.y += (dir.y * ENEMY_SPEED - enemy.velocity.y) * 0.15;
@@ -115,7 +131,7 @@ export function updateEnemy(
     }
 
     case 'move_away': {
-      const angle = angleBetween(enemy.position, playerPos);
+      const angle = angleBetween(enemy.position, playerPos) + wobble;
       const dir = { x: -Math.cos(angle), y: -Math.sin(angle) };
       enemy.velocity.x += (dir.x * ENEMY_SPEED - enemy.velocity.x) * 0.15;
       enemy.velocity.y += (dir.y * ENEMY_SPEED - enemy.velocity.y) * 0.15;
@@ -123,10 +139,12 @@ export function updateEnemy(
     }
 
     case 'move_strafe': {
-      // Circle strafe — move perpendicular to player direction
+      // Circle strafe — alternate direction like a real player
       const angle = angleBetween(enemy.position, playerPos);
-      const strafeAngle = angle + Math.PI / 2;
-      const dir = { x: Math.cos(strafeAngle), y: Math.sin(strafeAngle) };
+      const strafeAngle = angle + (Math.PI / 2) * enemy.strafeSign + wobble;
+      // Slightly drift toward player while strafing (not purely perpendicular)
+      const driftAngle = angle * 0.15 + strafeAngle * 0.85;
+      const dir = { x: Math.cos(driftAngle), y: Math.sin(driftAngle) };
       enemy.velocity.x += (dir.x * ENEMY_SPEED - enemy.velocity.x) * 0.15;
       enemy.velocity.y += (dir.y * ENEMY_SPEED - enemy.velocity.y) * 0.15;
       break;

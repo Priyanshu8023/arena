@@ -31,7 +31,7 @@ export class QLearningAgent {
     this.config = {
       learningRate: config?.learningRate ?? 0.1,
       discountFactor: config?.discountFactor ?? 0.95,
-      epsilon: config?.epsilon ?? 1.0,
+      epsilon: config?.epsilon ?? 0.3,
       epsilonDecay: config?.epsilonDecay ?? 0.995,
       epsilonMin: config?.epsilonMin ?? 0.05,
     };
